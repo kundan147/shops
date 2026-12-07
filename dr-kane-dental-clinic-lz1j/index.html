@@ -117,6 +117,8 @@ label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-b
 input,select,textarea{width:100%;padding:13px 14px;border:1px solid #e1e1e6;border-radius:12px;background:#fbfbfc;color:var(--ink);transition:.2s}
 input:focus,select:focus,textarea:focus{outline:0;border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 18%,transparent)}
 textarea{min-height:96px;resize:vertical}
+label .req{color:var(--accent);font-weight:700}label .opt{font-weight:400;opacity:.75}
+input:user-invalid,select:user-invalid,textarea:user-invalid{border-color:#d93b3b;box-shadow:0 0 0 4px rgba(217,59,59,.12)}
 form .pill{width:100%;padding:15px}
 .note{font-size:.8rem;color:var(--muted);margin-top:4px}
 .info{background:var(--dark);color:#fff;display:flex;flex-direction:column;gap:14px}
@@ -350,11 +352,11 @@ I strongly recommend Dr. Kane dental clinic for any dental treatment.</p><div cl
  <div class="card reveal"><div class="eyebrow">Book online</div><h2 style="margin-bottom:0">Book an appointment</h2>
   <p class="note">Takes 30 seconds. Your request opens in WhatsApp, ready to send.</p>
   <form id="bk">
-   <div><label for="f-name">Your name</label><input id="f-name" name="name" required autocomplete="name" placeholder="Full name"></div>
-   <div><label for="f-svc">Service</label><select id="f-svc" name="svc"><option value="">Choose one</option><option>Check-ups &amp; cleaning</option><option>Teeth whitening</option><option>Braces &amp; aligners</option><option>Dental implants</option><option>Root canal treatment</option><option>Crowns &amp; bridges</option><option>Something else</option></select></div>
-   <div><label for="f-date">Preferred date</label><input id="f-date" name="date" type="date"></div>
-   <div><label for="f-phone">Phone (optional)</label><input id="f-phone" name="where_phone" type="tel" autocomplete="tel" placeholder="So we can call you back"></div>
-   <div class="full"><label for="f-msg">Anything we should know?</label><textarea id="f-msg" name="msg" placeholder="A few words about what you need"></textarea></div>
+   <div><label for="f-name">Your name <b class="req">*</b></label><input id="f-name" name="name" required minlength="2" maxlength="60" autocomplete="name" placeholder="Full name"></div>
+   <div><label for="f-svc">Service <b class="req">*</b></label><select id="f-svc" name="svc" required><option value="">Choose one</option><option>Check-ups &amp; cleaning</option><option>Teeth whitening</option><option>Braces &amp; aligners</option><option>Dental implants</option><option>Root canal treatment</option><option>Crowns &amp; bridges</option><option>Something else</option></select></div>
+   <div><label for="f-date">Preferred date <small class="opt">(optional)</small></label><input id="f-date" name="date" type="date"></div>
+   <div><label for="f-phone">Phone <small class="opt">(optional)</small></label><input id="f-phone" name="where_phone" type="tel" autocomplete="tel" placeholder="So we can call you back"></div>
+   <div class="full"><label for="f-msg"><span id="f-msg-l">Anything we should know?</span> <small class="opt" id="f-msg-o">(optional)</small></label><textarea id="f-msg" name="msg" maxlength="600" placeholder="A few words about what you need"></textarea></div>
    <div class="full"><button class="pill p-accent" type="submit">Send booking request <span class="ar">→</span></button></div>
   </form></div>
  <div class="card info reveal"><h3>Talk to us directly</h3>
@@ -497,7 +499,8 @@ var sx=0;lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{
 lb.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)show(idx+(dx<0?1:-1))});
 /* booking form -> WhatsApp / text message, already written */
 var dt=q('#f-date');if(dt)dt.min=new Date().toISOString().slice(0,10);
-q('#bk').addEventListener('submit',function(e){e.preventDefault();var f=new FormData(this),L=[];
+var fs=q('#f-svc'),fm=q('#f-msg');function needMsg(){var x=fs.value=='Something else';fm.required=x;q('#f-msg-o').style.display=x?'none':'';q('#f-msg-l').textContent=x?'Tell us what you need *':'Anything we should know?';fm.placeholder=x?'What service do you need?':'A few words about what you need'}fs.addEventListener('change',needMsg);
+q('#bk').addEventListener('submit',function(e){e.preventDefault();var nm=q('#f-name');nm.value=nm.value.trim().replace(/\s+/g,' ');if(!this.reportValidity())return;var f=new FormData(this),L=[];
  L.push('Hi '+B.name+', I found you on your website.');
  L.push('Name: '+f.get('name'));if(f.get('svc'))L.push('Service: '+f.get('svc'));
  if(f.get('date'))L.push(B.whenLabel+': '+f.get('date'));if(f.get('where'))L.push('Address: '+f.get('where'));if(f.get('where_phone'))L.push('Phone: '+f.get('where_phone'));

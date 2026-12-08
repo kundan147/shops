@@ -545,4 +545,8 @@ q('#share').onclick=function(){var d={title:B.name,text:B.name+' · '+B.type,url
 
 })();
 </script>
+<script>(function(){try{var k='tp_me';if(/[?&]me=1/.test(location.search))localStorage.setItem(k,'1');
+if(localStorage.getItem(k)||sessionStorage.getItem('tp_v'))return;sessionStorage.setItem('tp_v','1');
+var B=JSON.parse(document.getElementById('biz').textContent);
+new Image().src='https://129-225-80-56.sslip.io/webhook/demo-view?p='+encodeURIComponent(location.pathname)+'&n='+encodeURIComponent(B.name||document.title)+'&d='+encodeURIComponent(B.digits||'')+'&r='+encodeURIComponent(document.referrer||'');}catch(e){}})();</script>
 </body></html>
